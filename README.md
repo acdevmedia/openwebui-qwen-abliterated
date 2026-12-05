@@ -2,7 +2,7 @@
 
 ![Qwen 3.8 27B Abliterated](docs/banner.png)
 
-New to Runpod? Start with the [short guide](docs/runpod-readme.md).
+**[Deploy on Runpod](https://console.runpod.io/deploy?template=egxkfwfk0c)** · New to Runpod? Start with the [short guide](docs/runpod-readme.md).
 
 Open WebUI, vLLM, PostgreSQL + pgvector, Apache Tika, SearXNG and BGE-M3 document search, serving [huihui-ai/Huihui-Qwen3.8-27B-abliterated](https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated) at a pinned revision.
 
