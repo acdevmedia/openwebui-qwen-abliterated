@@ -1,0 +1,59 @@
+name: Validate and build model image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, develop]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/openwebui-qwen-abliterated
+      MODEL_TAG: "3.8"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Source checks
+        run: |
+          python3 scripts/create-runpod-template.py --dry-run >/dev/null
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 detect --source /repo --no-git --redact
+      - name: Free runner disk for the base image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/local/lib/node_modules "$AGENT_TOOLSDIRECTORY"
+          docker system prune -af
+          df -h /
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        # The manifest is validated inside the build, against the base image's own schema and vLLM flags.
+        run: |
+          base=$(sed -n 's/^FROM //p' Dockerfile)
+          docker pull -q "$base"
+          digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$base")
+          echo "Base: $digest" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker build --provenance=false --sbom=false --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.base.digest=${digest##*@}" -t model:test .
+      - name: In-image checks
+        run: |
+          docker run --rm --entrypoint /opt/owui/bin/owui-manifest model:test summary /opt/owui/model.yaml
+          # Weights are gigabytes. Small library fixtures with these extensions are listed, not rejected.
+          found=$(docker run --rm --entrypoint bash model:test -c 'find / -xdev \( -name "*.safetensors" -o -name "*.gguf" -o -name pytorch_model.bin \) -size +1M -printf "%s %p\n"')
+          echo "weight-like files over 1 MB: ${found:-none}"
+          big=$(awk '$1 > 100000000' <<< "$found")
+          [[ -z "$big" ]] || { echo "model weights in the image: $big"; exit 1; }
+          echo "no model weights in the image"
+      - name: Publish tested image
+        if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'
+        run: |
+          docker tag model:test "$IMAGE:$MODEL_TAG"
+          docker tag model:test "$IMAGE:sha-$GITHUB_SHA"
+          push() { for attempt in 1 2 3; do docker push "$1" && return; echo "push of $1 failed (attempt $attempt)"; sleep 30; done; return 1; }
+          push "$IMAGE:sha-$GITHUB_SHA"
+          push "$IMAGE:$MODEL_TAG"
+          echo "Published $IMAGE:$MODEL_TAG and sha-$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"

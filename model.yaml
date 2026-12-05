@@ -1,0 +1,50 @@
+schema_version: 1
+model:
+  id: huihui-ai/Huihui-Qwen3.8-27B-abliterated
+  revision: 739e3c5b89849f6c238ce1e5b70008612ae42cdd
+  served_name: huihui-qwen3.8-27b-abliterated
+  format: safetensors
+  trust_remote_code: false
+  license: apache-2.0
+  allow_patterns:
+    - "model-*.safetensors"
+    - "LICENSE"
+    - "chat_template.jinja"
+    - "config.json"
+    - "generation_config.json"
+    - "merges.txt"
+    - "model.safetensors.index.json"
+    - "preprocessor_config.json"
+    - "tokenizer.json"
+    - "tokenizer_config.json"
+    - "video_preprocessor_config.json"
+    - "vocab.json"
+  expected_bytes: 55586047483
+  gguf_file: null
+  mmproj_file: null
+inference:
+  engine: vllm
+  dtype: bfloat16
+  quantization: null
+  tensor_parallel_size: 1
+  max_model_len: 8192
+  max_num_seqs: 2
+  gpu_memory_utilization: 0.90
+  kv_cache_dtype: auto
+  prefix_caching: true
+  chunked_prefill: true
+  kv_offload_gib: 0
+  attention_backend: null
+  tool_call_parser: qwen3_coder
+  enable_auto_tool_choice: true
+  reasoning_parser: qwen3
+  generation_config: auto
+hardware:
+  recommended_vram_gib: 96
+  minimum_vram_gib: 80
+  minimum_disk_gib: 81
+  min_cuda_driver: "13.0"
+features:
+  vision: unverified
+  tool_calling: unverified
+  reasoning: unverified

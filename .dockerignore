@@ -1,0 +1,5 @@
+*
+!Dockerfile
+!model.yaml
+!.runpod/
+!.runpod/handler.py
