@@ -33,6 +33,7 @@ inference:
   kv_cache_dtype: auto
   prefix_caching: true
   chunked_prefill: true
+  language_model_only: false
   kv_offload_gib: 0
   attention_backend: null
   tool_call_parser: qwen3_coder
@@ -46,5 +47,5 @@ hardware:
   min_cuda_driver: "13.0"
 features:
   vision: unverified
-  tool_calling: unverified
+  tool_calling: verified
   reasoning: unverified

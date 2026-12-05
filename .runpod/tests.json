@@ -9,7 +9,7 @@
     }
   ],
   "config": {
-    "gpuTypeId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpuTypeId": "NVIDIA A100 80GB PCIe",
     "gpuCount": 1,
     "allowedCudaVersions": [
       "13.0",

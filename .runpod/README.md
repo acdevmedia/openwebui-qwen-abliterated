@@ -8,7 +8,7 @@
 
 ## What you need
 
-- **GPU:** 96 GB recommended, 80 GB at the very least (estimated from the weight size, not measured), with a CUDA 13 driver.
+- **GPU:** 80 GB or more (tested on an A100 80 GB), with a CUDA 13 driver.
 - A **100 GB volume** at `/workspace` (the template sets it).
 - Two Runpod **Secrets** (Settings → Secrets): `WEBUI_ADMIN_EMAIL` and `OPENWEBUI_ADMIN_PASSWORD` (12+ characters).
 
