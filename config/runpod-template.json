@@ -1,5 +1,5 @@
 {
-  "name": "Open WebUI · Qwen 3.8 27B Abliterated",
+  "name": "Qwen 3.8 27B Abliterated Open WebUI One Click",
   "imageName": "ghcr.io/acdevmedia/openwebui-qwen-abliterated:3.8",
   "containerDiskInGb": 30,
   "volumeInGb": 100,
